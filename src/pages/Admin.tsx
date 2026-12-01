@@ -6,6 +6,7 @@ import { SEGMENTOS } from './Onboarding'
 import { PLANOS, nomePlano } from '../lib/planos'
 import type { Plano } from '../lib/store'
 import AvisosAdmin from '../components/AvisosAdmin'
+import { abrirWhatsApp } from '../lib/mensagens'
 
 const perfilLoja = (l: Loja) => [SEGMENTOS.find((x) => x.id === l.segment)?.label, l.onboarding?.faturamento].filter(Boolean).join(' · ')
 
@@ -17,7 +18,7 @@ type Overview = {
 }
 type Status = 'trial' | 'active' | 'past_due' | 'canceled' | 'free'
 type Loja = {
-  store_id: string; store_name: string; owner_name: string | null; owner_email: string | null; created_at: string
+  store_id: string; store_name: string; owner_name: string | null; owner_email: string | null; owner_phone: string | null; created_at: string
   status: Status | null; plan: Plano; trial_ends_at: string | null; current_period_end: string | null; monthly_price: number | null; notes: string | null
   members: number; products: number; sales_30d: number; gmv_30d: number; last_sale_at: string | null; last_payment_at: string | null; paid_total: number
   segment: string | null; onboarding: { faturamento?: string } | null
@@ -122,6 +123,7 @@ export default function Admin() {
                   <td className="px-4 py-3">
                     <div className="font-medium">{l.store_name}</div>
                     <div className="text-xs text-muted">{l.owner_name ?? '—'} · {l.owner_email ?? '—'}</div>
+                    <ZapDono l={l} />
                     <div className="text-xs text-muted">desde {dt(l.created_at)}{l.notes ? ` · ${l.notes}` : ''}</div>
                     {perfilLoja(l) && <div className="text-xs text-brand-700">{perfilLoja(l)}</div>}
                   </td>
@@ -151,6 +153,7 @@ export default function Admin() {
                   <div>
                     <div className="font-medium">{l.store_name}</div>
                     <div className="text-xs text-muted">{l.owner_name ?? '—'} · {l.owner_email ?? '—'}</div>
+                    <ZapDono l={l} />
                     {perfilLoja(l) && <div className="text-xs text-brand-700">{perfilLoja(l)}</div>}
                   </div>
                   <Badge tone={s.tom}>{s.texto}</Badge>{l.status === 'active' && <Badge>{nomePlano(l.plan)}</Badge>}
@@ -386,5 +389,18 @@ function ConectarAsaas() {
       {info?.saved && <Button type="button" variant="ghost" loading={loading} onClick={testar}>Testar conexão</Button>}
       {res && <p className={`text-xs ${res.ok ? 'text-emerald-700' : 'text-red-600'}`}>{res.ok ? '✓ ' : ''}{res.msg}</p>}
     </div>
+  )
+}
+
+function ZapDono({ l }: { l: { owner_name: string | null; owner_phone: string | null; store_name: string } }) {
+  if (!l.owner_phone) return <div className="text-xs text-muted">WhatsApp ainda não informado</div>
+  const d = l.owner_phone.replace(/\D/g, '')
+  const fmt = d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d
+  const nome = (l.owner_name ?? '').split(' ')[0]
+  const msg = `Oi${nome ? `, ${nome}` : ''}! Aqui é o Mat, do Komando. Vi que você começou a usar na ${l.store_name}. Está tudo certo? Ficou alguma dúvida?`
+  return (
+    <a href={abrirWhatsApp(msg, d)} target="_blank" rel="noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[#128C4B] hover:underline">
+      💬 {fmt}
+    </a>
   )
 }

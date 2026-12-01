@@ -1,3 +1,4 @@
+import { SuporteMenu, SuporteTopo, WhatsAppObrigatorio } from './Suporte'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -56,6 +57,7 @@ export default function AppLayout() {
         <div className="rounded-xl bg-brand-50 px-3 py-2 text-sm font-medium text-brand-900">{current?.name}</div>
       )}
       {links}
+      <SuporteMenu desktop />
       {isAdmin && (
         <NavLink to="/admin" onClick={() => setOpen(false)}
           className={({ isActive }) => `block rounded-xl border border-brand-200 px-3 py-2 text-sm font-semibold transition ${isActive ? 'bg-brand-700 text-white' : 'text-brand-800 hover:bg-brand-50'}`}>
@@ -87,7 +89,10 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-brand-100 bg-white px-4 py-3 md:hidden">
           <Link to="/" aria-label="Ir para o início" className="rounded-xl active:opacity-70"><Logo /></Link>
-          <button data-tour="menu" onClick={() => setOpen(true)} className="rounded-lg px-3 py-1.5 text-sm font-medium text-brand-800 hover:bg-brand-100">Menu</button>
+          <div className="flex items-center gap-2">
+            <SuporteTopo />
+            <button data-tour="menu" onClick={() => setOpen(true)} className="rounded-lg px-3 py-1.5 text-sm font-medium text-brand-800 hover:bg-brand-100">Menu</button>
+          </div>
         </header>
         {canManage && <AvisoAssinatura a={assinatura} />}
         <main key={loc.pathname} className="mx-auto w-full max-w-6xl flex-1 p-4 pb-24 md:p-8">
@@ -103,6 +108,7 @@ export default function AppLayout() {
         </Link>
       )}
       <Tour />
+      <WhatsAppObrigatorio />
       {dicaIos && (
         <Modal title="Instalar o Komando no iPhone" onClose={() => setDicaIos(false)}>
           <ol className="list-decimal space-y-2 pl-5 text-sm">
