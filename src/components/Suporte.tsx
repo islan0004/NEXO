@@ -11,7 +11,7 @@ export const NOVIDADE_SUPORTE = 'suporte-whatsapp-2026-11'
 export function useSuporte() {
   const { current, assinatura } = useStore()
   const numero = assinatura?.support_whatsapp ?? null
-  const link = numero ? abrirWhatsApp(`Olá! Sou da loja ${current?.name ?? ''} e preciso de ajuda com o Komando.`, numero) : null
+  const link = numero ? abrirWhatsApp(`Olá! Aqui é da ${current?.name ?? 'minha loja'}. Preciso de ajuda com o Komando.`, numero) : null
   return { link }
 }
 
