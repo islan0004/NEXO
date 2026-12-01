@@ -40,7 +40,7 @@ function Balao({ onOk, lado }: { onOk: () => void; lado: 'baixo' | 'direita' }) 
 
 function useNovidade() {
   const { perfil, setTour } = usePerfil()
-  const vista = perfil?.tour?.news?.includes(NOVIDADE_SUPORTE) ?? true
+  const vista = !!perfil?.tour?.news?.includes(NOVIDADE_SUPORTE)
   const mostrar = !!perfil && !!perfil.onboarding_completed_at && !!perfil.whatsapp && !vista
   const marcar = () => perfil && setTour({ ...perfil.tour, news: [...(perfil.tour?.news ?? []), NOVIDADE_SUPORTE] })
   return { mostrar, marcar }
